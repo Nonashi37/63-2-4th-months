@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 # Create your models here.
 
@@ -20,8 +21,13 @@ from django.db import models
 
 class User(models.Model):
     name = models.CharField(max_length=255)
+    email = models.EmailField(unique=True, null=True) # added email
+    created_at = models.DateTimeField(auto_created=True) # REgistration date
     surname = models.CharField(max_length=255)
     age = models.PositiveIntegerField()
+
+    def __str__(self):
+        return self.name
 
 
 class Tags(models.Model):
@@ -29,15 +35,27 @@ class Tags(models.Model):
 
 
 class Post(models.Model):
-    header = models.CharField(max_length=255)
-    description = models.TextField()
-    rate = models.IntegerField(null=True, blank=True)
-    tags = models.ManyToManyField(Tags, null=True, blank=True)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    # Renamed from header/description to match specs
+    title = models.CharField(max_length=255)
+    content = models.TextField()
+    is_published = models.BooleanField(default=False)
+    published_at = models.DateTimeField(default=timezone.now)
+    # This links the Post to Author (User)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="posts")
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    def __str__(self):
+        return self.title
+
+
+
+    # New fields requested
+    is_published = models.BooleanField(default=False)
+    published_at = models.DateTimeField(default=timezone.now) 
+
+    # Keeping existing ones because they are useful
+    tags = models.ManyToManyField('Tags', blank=True)
+    user = models.ForeignKey('User', on_delete=models.CASCADE, null=True, blank=True)
     image = models.ImageField(upload_to="posts", null=True, blank=True)
 
     def __str__(self):
-        return f"{self.header}"
+        return self.title # Updated to match renamed field
